@@ -6,9 +6,10 @@ export async function abrirApp(dados, exe) {
   const app = await _electron.launch({ executablePath: exe || electron, args: exe ? [] : ['.'], env });
   app.process().stderr.on('data', (d) => { const s = String(d); if (/GPU|crash|memory|fatal|gone/i.test(s)) console.log('     [app]', s.trim().slice(0, 300)); });
   await app.evaluate(({ app }) => app.on('render-process-gone', (e, w, d) => console.error('render gone ' + JSON.stringify(d))));
-  const pg = await app.firstWindow(); const erros = [];
+  const pg = await app.firstWindow(), fator = +process.env.LENTO || 1, espera = pg.waitForTimeout.bind(pg); pg.waitForTimeout = (t) => espera(t * fator);
+  pg.setDefaultTimeout(30000 * fator); const erros = [];
   pg.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); }); pg.on('pageerror', (e) => erros.push(String(e)));
-  await pg.waitForFunction(() => document.body.dataset.pronto, null, { timeout: 40000 });
+  await pg.waitForFunction(() => document.body.dataset.pronto, null, { timeout: 40000 * fator });
   return { app, pg, erros };
 }
 // Solta arquivos de verdade na janela (mesmo caminho de um arrastar e soltar).

@@ -9,6 +9,9 @@ const { suportado } = require('./decode');
 if (process.env.REVELA_DADOS) app.setPath('userData', process.env.REVELA_DADOS);
 if (!app.requestSingleInstanceLock()) app.quit();
 app.commandLine.appendSwitch('force_high_performance_gpu');
+// Sem placa de vídeo utilizável, processa pela CPU: mais lento, mas abre.
+// O app só carrega código próprio, então o modo por software não expõe a páginas de fora.
+app.commandLine.appendSwitch('enable-unsafe-swiftshader');
 
 const UI = path.join(__dirname, '..', 'ui');
 const CACHE = path.join(app.getPath('userData'), 'miniaturas');
