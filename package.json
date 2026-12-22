@@ -1,0 +1,86 @@
+{
+  "name": "revela",
+  "productName": "Revela",
+  "version": "1.0.0",
+  "description": "Escolhe as melhores fotos e edita cada uma do jeito que ela precisa",
+  "author": "Revela",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main/main.js",
+  "scripts": {
+    "vendor": "node scripts/vendor.js",
+    "start": "npm run vendor && electron .",
+    "test": "node --test test/unit.test.mjs",
+    "test:app": "npm run vendor && node test/app.e2e.mjs",
+    "dist:win": "npm run vendor && electron-builder --win --publish never",
+    "dist:mac": "npm run vendor && electron-builder --mac --publish never"
+  },
+  "dependencies": {
+    "exifr": "^7.1.3",
+    "heic-decode": "^2.1.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@vladmandic/human": "^3.3.6",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "playwright-core": "^1.66.1"
+  },
+  "build": {
+    "appId": "com.revela.app",
+    "productName": "Revela",
+    "artifactName": "Revela-${version}-${os}-${arch}.${ext}",
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "!**/*.map",
+      "!**/node_modules/**/{test,tests,docs,example,examples}/**"
+    ],
+    "asarUnpack": [
+      "**/node_modules/sharp/**/*",
+      "**/node_modules/@img/**/*"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "shortcutName": "Revela",
+      "language": "1046",
+      "installerLanguages": [
+        "pt_BR"
+      ],
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.photography",
+      "identity": "-",
+      "hardenedRuntime": false
+    },
+    "electronLanguages": [
+      "pt-BR",
+      "pt_BR",
+      "en-US",
+      "en"
+    ]
+  }
+}

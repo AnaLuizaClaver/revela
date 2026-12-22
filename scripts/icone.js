@@ -1,0 +1,4 @@
+// Desenha o ícone: um quadro de filme marcado a lápis de cera.
+const sharp = require('sharp'), path = require('node:path');
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect x="80" y="80" width="864" height="864" rx="190" fill="#242424"/><rect x="262" y="332" width="500" height="360" rx="14" fill="#e9e9e9"/><path d="M262 640 L420 470 L540 592 L620 520 L762 650 V678 a14 14 0 0 1 -14 14 H276 a14 14 0 0 1 -14 -14Z" fill="#6d6d6d"/><circle cx="650" cy="424" r="38" fill="#6d6d6d"/><path d="M250 268 C430 240,650 246,806 280 C838 420,830 600,800 748 C620 776,380 780,214 742 C190 590,196 420,232 238" fill="none" stroke="#f5c52b" stroke-width="42" stroke-linecap="round"/></svg>`;
+sharp(Buffer.from(svg), { density: 96 }).resize(1024, 1024).png().toFile(path.join(__dirname, '../build/icon.png'));

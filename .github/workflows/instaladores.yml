@@ -1,0 +1,38 @@
+# Gera os instaladores nas máquinas do GitHub. O de Mac só pode ser criado em um Mac.
+name: Instaladores
+on: { workflow_dispatch: {}, push: { tags: ['v*'] } }
+permissions: { contents: read }
+jobs:
+  gerar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: Mac-Apple-Silicon, so: macos-latest, cmd: 'dist:mac' }
+          - { nome: Mac-Intel, so: macos-15-intel, cmd: 'dist:mac' }
+          - { nome: Windows, so: windows-latest, cmd: 'dist:win' }
+    runs-on: ${{ matrix.so }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run ${{ matrix.cmd }}
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - uses: actions/upload-artifact@v4
+        with: { name: 'Revela-${{ matrix.nome }}', path: 'dist/Revela-*.*', if-no-files-found: error }
+      # Abre o app empacotado no Mac e usa como uma pessoa usaria.
+      - name: Testar o app no Mac
+        if: runner.os == 'macOS'
+        timeout-minutes: 8
+        run: |
+          python3 -m venv /tmp/v && /tmp/v/bin/pip install -q --only-binary=:all: scikit-image scikit-learn pillow-heif
+          /tmp/v/bin/python test/gerar_fotos.py /tmp/fotos/lote 16
+          /tmp/v/bin/python test/gerar_formatos.py /tmp/fotos/formatos
+          APP=$(ls -d dist/mac*/Revela.app); codesign --verify --deep --strict "$APP" && echo assinatura local ok
+          node test/app.e2e.mjs /tmp/fotos/lote /tmp/fotos/formatos /tmp/saida "$PWD/$APP/Contents/MacOS/Revela"
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'macOS'
+        with: { name: 'telas-${{ matrix.nome }}', path: '/tmp/saida/*.png', if-no-files-found: ignore }

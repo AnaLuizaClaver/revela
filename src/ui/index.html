@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Revela</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' data: blob:; worker-src 'self' blob:">
+<link rel="stylesheet" href="estilo.css"></head>
+<body data-tela="inicio">
+<section id="inicio">
+  <div id="alvo">
+    <h1>Revela</h1>
+    <p>Solte aqui uma pasta ou todas as fotos do ensaio. O Revela escolhe as melhores e já edita cada uma.</p>
+    <div class="acoes"><button class="principal" id="bPasta">Escolher pasta</button><button id="bFotos">Escolher fotos</button></div>
+    <small>JPG, HEIC do iPhone, PNG, TIFF, WebP e RAW. As fotos não saem do seu computador e os originais nunca são alterados.</small>
+  </div>
+</section>
+
+<section id="folha">
+  <header>
+    <strong class="marca">Revela</strong>
+    <nav id="abas" aria-label="Filtro"><button data-aba="sim">Escolhidas <b></b></button><button data-aba="nao">Fora <b></b></button><button data-aba="todas">Todas <b></b></button></nav>
+    <span class="vao"></span>
+    <button id="bMais">Adicionar fotos</button><button id="bNovo">Começar de novo</button><button class="principal" id="bExportar">Exportar</button>
+  </header>
+  <div id="regua">
+    <label>Quantas escolher <select id="quantas"><option value="auto">O Revela decide</option><option>10</option><option>20</option><option>30</option><option>50</option><option>80</option><option>100</option><option>150</option><option>200</option></select></label>
+    <label>Estilo <select id="estilo"></select></label>
+    <label>Força da edição <input type="range" id="forca" min="0" max="150" step="5" value="100"><output id="forcaV">100%</output></label>
+  </div>
+  <div id="andamento" hidden><div class="trilho"><i></i></div><span aria-live="polite"></span></div>
+  <main id="grade"></main>
+  <p id="vazio" hidden></p>
+</section>
+
+<section id="editor">
+  <header>
+    <button id="bVoltar">← Voltar</button><span id="nome"></span><span id="info"></span><span class="vao"></span>
+    <button id="bDesfazer" title="Ctrl+Z">Desfazer</button><button id="bRefazer" title="Ctrl+Shift+Z">Refazer</button>
+    <button id="bAntes" title="Segure para ver o original (tecla \)">Ver original</button><button id="bEscolha"></button>
+  </header>
+  <div id="palco"><canvas id="tela"></canvas><div id="corte" hidden><i class="t"></i>
+    <b data-c="nw"></b><b data-c="n"></b><b data-c="ne"></b><b data-c="e"></b><b data-c="se"></b><b data-c="s"></b><b data-c="sw"></b><b data-c="w"></b></div>
+    <span id="zoom"></span></div>
+  <aside id="painel"></aside>
+  <div id="tira"></div>
+</section>
+
+<dialog id="dExportar"><form method="dialog">
+  <h2>Exportar <span id="xQtd"></span></h2>
+  <label>Pasta <span class="linha"><input id="xPasta" readonly><button type="button" id="xTrocar">Trocar</button></span></label>
+  <label>Tamanho <select id="xLado"><option value="0">Original</option><option value="4096">Grande (4096 px)</option><option value="2048">Redes sociais (2048 px)</option><option value="1080">Pequeno (1080 px)</option></select></label>
+  <label>Formato <select id="xFormato"><option value="jpg95">JPG, qualidade máxima</option><option value="jpg85">JPG, arquivo menor</option><option value="png">PNG</option></select></label>
+  <div id="xAnda" hidden><div class="trilho"><i></i></div><span aria-live="polite"></span></div>
+  <div class="acoes"><button type="button" id="xCancelar">Cancelar</button><button type="button" class="principal" id="xIr">Exportar</button></div>
+</form></dialog>
+<dialog id="dNovo"><form method="dialog"><h2>Começar de novo?</h2><p>A seleção e os ajustes atuais serão descartados. Suas fotos originais e as já exportadas continuam onde estão.</p>
+  <div class="acoes"><button value="">Cancelar</button><button value="sim" class="principal">Descartar e começar</button></div></form></dialog>
+<div id="aviso" role="status"></div>
+<script type="module" src="app.js"></script></body></html>
