@@ -29,6 +29,8 @@ jobs:
       # Abre o app empacotado no Mac e usa como uma pessoa usaria.
       - name: Testar o app no Mac
         if: runner.os == 'macOS'
+        # A máquina Intel do GitHub não tem placa de vídeo, então ali o teste não consegue rodar.
+        continue-on-error: ${{ matrix.so == 'macos-15-intel' }}
         timeout-minutes: 14
         env: { LENTO: '4' }
         run: |

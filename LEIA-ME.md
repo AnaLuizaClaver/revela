@@ -5,7 +5,11 @@ Solte uma pasta de fotos. O Revela escolhe as melhores, edita cada uma e deixa v
 ## Instalar
 
 - **Windows:** abra `dist/Revela-1.0.0-win-x64.exe`. Como o instalador não tem assinatura paga, o Windows pode mostrar "O Windows protegeu o computador": clique em *Mais informações* e depois em *Executar assim mesmo*.
-- **Mac:** o instalador precisa ser gerado em um Mac. O arquivo `.github/workflows/instaladores.yml` faz isso nas máquinas do GitHub (aba *Actions*, *Instaladores*, *Run workflow*). Na primeira abertura, o Mac bloqueia o app sem assinatura: vá em *Ajustes do Sistema > Privacidade e Segurança* e clique em *Abrir Mesmo Assim*.
+- **Mac com chip M1 ou mais novo:** abra `dist/Revela-1.0.0-mac-arm64.dmg` e arraste o Revela para Aplicativos.
+- **Mac com Intel:** use `dist/Revela-1.0.0-mac-x64.dmg`.
+- Na primeira abertura, o Mac bloqueia o app sem assinatura: vá em *Ajustes do Sistema > Privacidade e Segurança* e clique em *Abrir Mesmo Assim*.
+
+Para gerar os instaladores de novo: no GitHub, aba *Actions*, *Instaladores*, *Run workflow*.
 
 ## Atalhos no editor
 
