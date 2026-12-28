@@ -24,6 +24,14 @@ await passo('mover foto entre Escolhidas e Fora', async () => {
   const n = () => pg.evaluate(() => window.__revela.fotos.filter((f) => f.escolhida).length), a = await n(); await pg.click('[data-aba=nao]');
   const q = pg.locator('.quadro').first(); await q.hover(); await q.getByRole('button', { name: 'Escolher', exact: true }).click(); assert.equal(await n(), a + 1);
 });
+await passo('dois cliques na miniatura abrem a foto inteira, não uma tela lisa', async () => {
+  await pg.click('[data-aba=sim]'); await pg.locator('.quadro .img').first().dblclick(); await pg.waitForTimeout(900);
+  const variedade = await pg.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.drawImage(document.querySelector('#tela'), 0, 0, 16, 16); return new Set(x.getImageData(0, 0, 16, 16).data).size; });
+  assert.ok(variedade > 20, 'tons diferentes: ' + variedade); assert.ok(parseInt(await pg.textContent('#zoom')) < 100, 'abriu com zoom'); await pg.click('#bVoltar');
+  // Na direita, o segundo clique cai em cima do painel e não pode mexer na edição.
+  await pg.click('[data-aba=todas]');
+  for (const i of [2, 3, 6, 7]) { await pg.locator('.quadro .img').nth(i).dblclick(); await pg.waitForTimeout(600); assert.ok(await pg.isDisabled('#bDesfazer'), 'o segundo clique editou a foto ' + i); await pg.click('#bVoltar'); }
+});
 await passo('abrir editor', async () => { await pg.click('[data-aba=sim]'); await pg.locator('.quadro .img').first().click(); await pg.waitForTimeout(900); await pg.screenshot({ path: foto('editor') }); assert.ok(await brilho() > 10); });
 await passo('exposição, desfazer e refazer', async () => {
   const a = await brilho(), e0 = (await at()).edicao.exposicao; await range('Exposição', 1.5); const b = await brilho(); assert.ok(b > a + 10, `${a} -> ${b}`);

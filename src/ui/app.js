@@ -222,7 +222,7 @@ function encaixar(r) {
 async function abrirEditor(f) {
   if (at) { if (gesto) fimGesto(); }
   if (document.body.dataset.tela !== 'editor') { lista = daAba(); ir('editor'); montarTira(); }
-  at = f; cortando = false; antes = false; visao.z = 0; proporcao = null;
+  at = f; cortando = false; antes = false; visao.z = 0; visao.x = visao.y = .5; proporcao = null; abertaEm = performance.now();
   montarTira();
   const x = f.exif || {}, t = x.tempo ? (x.tempo < 1 ? `1/${Math.round(1 / x.tempo)} s` : `${x.tempo} s`) : '';
   $('#nome').textContent = f.nome;
@@ -231,7 +231,7 @@ async function abrirEditor(f) {
   const img = await bitmap(f.id, 'p'); if (at !== f) return img.close();
   principal.carregar(img); img.close(); f.cheia = false; carregada = f; pintar();
 }
-let carregada = null;
+let carregada = null, abertaEm = 0;
 function montarTira() {
   const t = $('#tira'), g = at && grupos[at.grupo]?.length > 1 ? grupos[at.grupo] : [];
   for (const f of fotos) f.naTira = null;
@@ -294,13 +294,15 @@ function ligarPalco() {
     visao.z = z; visao.x = fx - dx / (visao.dw * k); visao.y = fy - dy / (visao.dh * k);
   };
   P.addEventListener('wheel', (ev) => {
-    if (cortando) return; ev.preventDefault();
+    if (cortando || carregada !== at) return; ev.preventDefault();
     const [w, h] = principal.tamanho(at.edicao), k = Math.max(at.w, at.h) / Math.max(principal.w, principal.h), d = devicePixelRatio, r = P.getBoundingClientRect();
     const cabe = Math.min((r.width - 36) * d / (w * k), (r.height - 36) * d / (h * k)), z = Math.min(4, visao.atual * Math.exp(-ev.deltaY * .0016));
     if (z <= cabe) { visao.z = 0; visao.x = visao.y = .5; } else zoomEm(z, ev);
     pintar();
   }, { passive: false });
-  P.addEventListener('dblclick', (ev) => { if (cortando) return; if (visao.z) { visao.z = 0; visao.x = visao.y = .5; } else zoomEm(Math.max(1, visao.atual * 1.5), ev); pintar(); });
+  // Quem abre a miniatura com dois cliques dá o segundo já dentro do editor: não é pedido de zoom nem de estilo.
+  for (const t of ['pointerdown', 'mousedown', 'click', 'dblclick']) $('#editor').addEventListener(t, (ev) => { if ((ev.detail > 1 || t === 'pointerdown') && performance.now() - abertaEm < 500 && !ev.target.closest('#tira')) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+  P.addEventListener('dblclick', (ev) => { if (cortando || carregada !== at) return; if (visao.z) { visao.z = 0; visao.x = visao.y = .5; } else zoomEm(Math.max(1, visao.atual * 1.5), ev); pintar(); });
   P.addEventListener('pointerdown', (ev) => {
     if (ev.button || cortando || !visao.z) return; P.setPointerCapture(ev.pointerId); let ax = ev.clientX, ay = ev.clientY;
     const mv = (m) => { visao.x -= (m.clientX - ax) / visao.dw; visao.y -= (m.clientY - ay) / visao.dh; ax = m.clientX; ay = m.clientY; pintar(); };

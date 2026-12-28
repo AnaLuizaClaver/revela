@@ -1,11 +1,13 @@
 {
   "name": "revela",
   "productName": "Revela",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Escolhe as melhores fotos e edita cada uma do jeito que ela precisa",
   "author": "Revela",
   "license": "UNLICENSED",
   "private": true,
+  "homepage": "https://github.com/AnaLuizaClaver/revela",
+  "repository": { "type": "git", "url": "git+https://github.com/AnaLuizaClaver/revela.git" },
   "main": "src/main/main.js",
   "scripts": {
     "vendor": "node scripts/vendor.js",

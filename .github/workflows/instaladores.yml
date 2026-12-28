@@ -42,3 +42,21 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always() && runner.os == 'macOS'
         with: { name: 'telas-${{ matrix.nome }}', path: '/tmp/saida/*.png', if-no-files-found: ignore }
+  # Só quando chega uma tag de versão: junta os três instaladores numa página de download.
+  publicar:
+    needs: gerar
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'Revela-*', path: pacotes, merge-multiple: true }
+      - name: Publicar
+        env: { GH_TOKEN: '${{ github.token }}', TAG: '${{ github.ref_name }}' }
+        run: |
+          test "$TAG" = "v$(node -p "require('./package.json').version")"
+          cd pacotes
+          ls Revela-*-win-x64.exe Revela-*-mac-arm64.dmg Revela-*-mac-x64.dmg
+          sha256sum Revela-*.exe Revela-*.dmg > SHA256SUMS.txt
+          gh release create "$TAG" Revela-*.exe Revela-*.dmg SHA256SUMS.txt --verify-tag --title "Revela ${TAG#v}" --notes-file "../docs/versoes/$TAG.md"
